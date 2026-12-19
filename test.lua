@@ -708,6 +708,12 @@ assert(utf8.normalize_nfc("x" .. ("\204\129\204\150"):rep(40)) ==
 -- Each U+0344 becomes U+0308 U+0301, also in long runs
 assert(utf8.normalize_nfc("x" .. ("\205\132"):rep(1000)) ==
    "\225\186\141\204\129" .. ("\204\136\204\129"):rep(999))
+-- Unassigned code points inside a run of combining marks (U+1E007, U+1136D)
+-- have class 0, so normalize_nfc must not reorder marks around them
+for _, cp in ipairs { 0x1E007, 0x1136D } do
+   local s = utf8.char(0x61, cp, 0x316)
+   assert(utf8.isnfc(s) and utf8.normalize_nfc(s) == s)
+end
 -- normalize_nfc raises on invalid UTF-8 after the first non-NFC character
 -- (isnfc stops at that character, so it need not notice)
 for _, s in ipairs { "a\204\129\255", "a\204\129b\128", "a\204\129\237\160\128",
